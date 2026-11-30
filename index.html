@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ИИ без лишних данных. Воркшоп для компании</title>
+<meta name="description" content="Полудневный воркшоп для собственника и топ-менеджера: какие данные можно отдавать ИИ и как.">
+<link rel="icon" href="data:,">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --surface: #f2f5f9;
+  --text: #0b1f3a;
+  --muted: #4a5a70;
+  --accent: #0a7a43;
+  --on-accent: #ffffff;
+  --border: #c8d2de;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0e13;
+    --surface: #141a22;
+    --text: #e8eef5;
+    --muted: #a6b3c3;
+    --accent: #2dd4bf;
+    --on-accent: #04201c;
+    --border: #2b3643;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a0e13;
+  --surface: #141a22;
+  --text: #e8eef5;
+  --muted: #a6b3c3;
+  --accent: #2dd4bf;
+  --on-accent: #04201c;
+  --border: #2b3643;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+h1, h2, h3 { line-height: 1.2; margin: 0 0 0.6em; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.75rem, 6vw, 2.75rem); }
+h2 { font-size: clamp(1.4rem, 4vw, 2rem); }
+h3 { font-size: 1.125rem; }
+p { margin: 0 0 1em; max-width: 65ch; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.eyebrow {
+  margin: 0 0 0.75em;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.btn:hover { opacity: 0.9; }
+.grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+
+.site-header { border-bottom: 1px solid var(--border); }
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+}
+.brand { font-weight: 700; }
+#theme-toggle {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+#theme-toggle[hidden] { display: none; }
+main > section { padding-top: 48px; padding-bottom: 48px; }
+.site-footer { padding: 32px 0; border-top: 1px solid var(--border); color: var(--muted); }
+
+@media (min-width: 800px) {
+  .wrap { padding-left: 24px; padding-right: 24px; }
+  main > section { padding-top: 72px; padding-bottom: 72px; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <span class="brand">ИИ без лишних данных</span>
+    <button id="theme-toggle" type="button" hidden></button>
+  </div>
+</header>
+<main>
+  <section id="hero" class="wrap"></section>
+  <section id="problem" class="wrap"></section>
+  <section id="solution" class="wrap"></section>
+  <section id="outcomes" class="wrap"></section>
+  <section id="cta" class="wrap"></section>
+</main>
+<footer class="site-footer">
+  <div class="wrap"></div>
+</footer>
+<script>
+(function () {
+  var btn = document.getElementById("theme-toggle");
+  var root = document.documentElement;
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function current() {
+    var t = root.getAttribute("data-theme");
+    if (t === "light" || t === "dark") return t;
+    return mq.matches ? "dark" : "light";
+  }
+  function label() {
+    btn.textContent = current() === "dark" ? "Светлая тема" : "Тёмная тема";
+  }
+  btn.hidden = false;
+  label();
+  btn.addEventListener("click", function () {
+    var next = current() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    label();
+  });
+  if (mq.addEventListener) mq.addEventListener("change", label);
+})();
+</script>
+</body>
+</html>

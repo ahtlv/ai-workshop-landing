@@ -1,0 +1,157 @@
+import re
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+INLINE = {"a", "span", "mark", "strong", "em", "b", "i", "code", "small", "abbr", "sup", "sub"}
+VOID = {"meta", "link", "br", "hr", "img", "input"}
+
+
+def page():
+    return (ROOT / "index.html").read_text(encoding="utf-8")
+
+
+class _Text(HTMLParser):
+    """Collects text; inline tags join without space, block tags separate with a space."""
+
+    def __init__(self, section_id=None):
+        super().__init__(convert_charrefs=True)
+        self.section_id = section_id
+        self.parts = []
+        self.skip = 0
+        self.depth = None  # depth counter inside the target section
+        self.stack = []
+
+    def _active(self):
+        return self.section_id is None or self.depth is not None
+
+    def handle_starttag(self, tag, attrs):
+        if tag in VOID:
+            if self._active() and tag not in INLINE:
+                self.parts.append(" ")
+            return
+        self.stack.append(tag)
+        if tag in ("script", "style"):
+            self.skip += 1
+        if self.section_id is not None and self.depth is None:
+            if tag == "section" and dict(attrs).get("id") == self.section_id:
+                self.depth = 0
+            return
+        if self.depth is not None:
+            self.depth += 1
+        if self._active() and tag not in INLINE:
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag in VOID:
+            return
+        if self.stack and self.stack[-1] == tag:
+            self.stack.pop()
+        if tag in ("script", "style"):
+            self.skip -= 1
+        if self.depth is not None:
+            self.depth -= 1
+            if self.depth < 0:
+                self.depth = None
+                self.section_id = "\0done"
+                return
+        if self._active() and tag not in INLINE:
+            self.parts.append(" ")
+
+    def handle_data(self, data):
+        if self.skip == 0 and self._active():
+            self.parts.append(data)
+
+    def result(self):
+        return re.sub(r"\s+", " ", "".join(self.parts)).strip()
+
+
+def section_text(id):
+    p = _Text(id)
+    p.feed(page())
+    return p.result()
+
+
+def visible_text():
+    p = _Text()
+    p.feed(page())
+    return p.result()
+
+
+class _Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.items = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self.items.append({k: (v if v is not None else "") for k, v in attrs})
+
+
+def links():
+    p = _Links()
+    p.feed(page())
+    return p.items
+
+
+def tokens(selector):
+    """CSS variables of the rule whose selector equals `selector` exactly."""
+    css = "".join(re.findall(r"<style[^>]*>(.*?)</style>", page(), re.S))
+    for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
+        sels = [s.strip() for s in m.group(1).split(",")]
+        if selector in sels:
+            return dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+?)\s*;", m.group(2)))
+    return {}
+
+
+def _lum(hex_color):
+    h = hex_color.strip().lstrip("#")
+    ch = []
+    for i in (0, 2, 4):
+        c = int(h[i:i + 2], 16) / 255
+        ch.append(c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+
+
+def contrast(a, b):
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+class TestFrame(unittest.TestCase):
+    def test_head(self):
+        self.assertIn('<html lang="ru"', page())
+        self.assertIn('<title>ИИ без лишних данных. Воркшоп для компании</title>', page())
+        self.assertIn('name="viewport"', page())
+        self.assertIn('<link rel="icon" href="data:,">', page())
+        self.assertIn('content="Полудневный воркшоп для собственника и топ-менеджера: какие данные можно отдавать ИИ и как."', page())
+
+    def test_sections_in_order(self):
+        pos = [page().index(f'<section id="{i}"') for i in ("hero", "problem", "solution", "outcomes", "cta")]
+        self.assertEqual(pos, sorted(pos))
+
+    def test_no_external_resources(self):
+        for bad in ("<img", "<iframe", "<form", "@import", "url(", "fetch(", "<script src", 'rel="stylesheet"'):
+            self.assertNotIn(bad, page())
+
+    def test_forbidden_words(self):
+        for bad in ("без утечек", "гарант", "соответств", "внедрим"):
+            self.assertNotIn(bad, visible_text().lower())
+
+    def test_toggle_hidden_without_js(self):
+        self.assertRegex(page(), r'<button[^>]*id="theme-toggle"[^>]*\bhidden\b')
+
+    def test_dark_tokens_identical(self):
+        self.assertEqual(tokens(':root[data-theme="dark"]'), tokens(':root:not([data-theme="light"])'))
+
+    def test_contrast(self):
+        for sel in (":root", ':root[data-theme="dark"]'):
+            t = tokens(sel)
+            for fg, bg in (("text", "bg"), ("text", "surface"), ("muted", "bg"), ("muted", "surface"),
+                           ("accent", "surface"), ("on-accent", "accent")):
+                self.assertGreaterEqual(contrast(t["--" + fg], t["--" + bg]), 4.5, (sel, fg, bg))
+
+
+if __name__ == "__main__":
+    unittest.main()
