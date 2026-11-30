@@ -129,6 +129,11 @@ main > section { padding-top: 48px; padding-bottom: 48px; }
 .card.after { border-color: var(--accent); }
 .sens { text-decoration: underline wavy; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 mark { background: transparent; color: var(--accent); font-weight: 700; padding: 0 2px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--accent); }
+.outcomes { list-style: none; margin: 0; padding: 0; }
+.outcomes.grid { gap: 16px; }
+.outcomes .card { padding: 20px; }
+.outcomes h3 { margin-bottom: 0.4em; }
+.outcomes .card p { font-size: 1rem; }
 .example-note { margin: 0; color: var(--muted); font-size: 0.875rem; }
 
 @media (min-width: 800px) {
@@ -172,9 +177,23 @@ mark { background: transparent; color: var(--accent); font-weight: 700; padding:
       </div>
     </div>
   </section>
-  <section id="problem" class="wrap"></section>
-  <section id="solution" class="wrap"></section>
-  <section id="outcomes" class="wrap"></section>
+  <section id="problem" class="wrap">
+    <h2>Почему разговор застревает</h2>
+    <p>Вы видите, что можно автоматизировать. Собственник видит риск: данные компании и персональные данные могут уйти наружу. Персональные данные защищает закон № 99-З, коммерческую тайну приходится беречь самим. Пока правил нет, ответ — «нет».</p>
+  </section>
+  <section id="solution" class="wrap">
+    <h2>Что делаем за полдня</h2>
+    <p>Разбираем ваши процессы и данные. Решаем, какие данные отдаём ИИ после обезличивания, а какие не отдаём совсем. На живом примере показываем, как это работает.</p>
+  </section>
+  <section id="outcomes" class="wrap">
+    <h2>С чем вы выходите</h2>
+    <ol class="grid outcomes">
+      <li class="card"><h3>Регламент данных</h3><p>Что можно отдавать ИИ и в каком виде.</p></li>
+      <li class="card"><h3>Выбранная модель</h3><p>С какой работаете: внешней или локальной.</p></li>
+      <li class="card"><h3>План обучения</h3><p>Кого и чему учить в работе с ИИ.</p></li>
+      <li class="card"><h3>Ответственность и риски</h3><p>Кто за что отвечает и какие риски приняты.</p></li>
+    </ol>
+  </section>
   <section id="cta" class="wrap"></section>
 </main>
 <footer class="site-footer">

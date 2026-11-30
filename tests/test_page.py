@@ -178,5 +178,32 @@ class TestHero(unittest.TestCase):
         self.assertEqual((a[0]["target"], a[0]["rel"]), ("_blank", "noopener noreferrer"))
 
 
+class TestBlocks(unittest.TestCase):
+    def test_problem(self):
+        t = section_text("problem")
+        self.assertIn("Почему разговор застревает", t)
+        self.assertIn("Вы видите, что можно автоматизировать. Собственник видит риск: данные компании и персональные данные могут уйти наружу.", t)
+        self.assertIn("Персональные данные защищает закон № 99-З, коммерческую тайну приходится беречь самим. Пока правил нет, ответ — «нет».", t)
+
+    def test_solution(self):
+        t = section_text("solution")
+        self.assertIn("Что делаем за полдня", t)
+        self.assertIn("Разбираем ваши процессы и данные.", t)
+        self.assertIn("Решаем, какие данные отдаём ИИ после обезличивания, а какие не отдаём совсем.", t)
+        self.assertIn("На живом примере показываем, как это работает.", t)
+
+    def test_four_outcomes_in_order(self):
+        t = section_text("outcomes")
+        self.assertIn("С чем вы выходите", t)
+        pos = [t.index(s) for s in ("Регламент данных", "Выбранная модель", "План обучения", "Ответственность и риски")]
+        self.assertEqual(pos, sorted(pos))
+        for s in ("Что можно отдавать ИИ и в каком виде.", "С какой работаете: внешней или локальной.",
+                  "Кого и чему учить в работе с ИИ.", "Кто за что отвечает и какие риски приняты."):
+            self.assertIn(s, t)
+        out = re.search(r'<section id="outcomes".*?</section>', page(), re.S).group(0)
+        self.assertEqual(out.count("<li"), 4)
+        self.assertEqual(out.count("<h3"), 4)
+
+
 if __name__ == "__main__":
     unittest.main()
