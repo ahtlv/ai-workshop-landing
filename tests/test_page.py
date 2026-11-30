@@ -1,5 +1,6 @@
 import re
 import unittest
+import urllib.parse
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -151,6 +152,30 @@ class TestFrame(unittest.TestCase):
             for fg, bg in (("text", "bg"), ("text", "surface"), ("muted", "bg"), ("muted", "surface"),
                            ("accent", "surface"), ("on-accent", "accent")):
                 self.assertGreaterEqual(contrast(t["--" + fg], t["--" + bg]), 4.5, (sel, fg, bg))
+
+
+MSG = 'Здравствуйте! Интересует воркшоп "ИИ без лишних данных". Хотим автоматизировать: '
+TELEGRAM_URL = "https://t.me/ahtlv?text=" + urllib.parse.quote(MSG)
+
+
+class TestHero(unittest.TestCase):
+    def test_hero_texts(self):
+        t = section_text("hero")
+        for s in ("Воркшоп · полдня · собственник и топ-менеджер",
+                  "ИИ для рутины. Наружу уходит только обезличенное",
+                  "За полдня собственник и топ-менеджер договариваются, какие данные можно отдавать ИИ, и закрепляют это регламентом.",
+                  "Подготовь ответ клиенту: Иванов Иван Иванович, тел. +375 (29) 000-00-00, договор № 17, долг 4 200 BYN.",
+                  "Подготовь ответ клиенту: [Клиент-1], тел. [Телефон-1], договор [Договор-1], долг [Сумма-1].",
+                  "Пример. Данные вымышленные."):
+            self.assertIn(s, t)
+
+    def test_single_h1(self):
+        self.assertEqual(page().count("<h1"), 1)
+
+    def test_hero_link(self):
+        a = [l for l in links() if l.get("href") == TELEGRAM_URL]
+        self.assertGreaterEqual(len(a), 1)
+        self.assertEqual((a[0]["target"], a[0]["rel"]), ("_blank", "noopener noreferrer"))
 
 
 if __name__ == "__main__":

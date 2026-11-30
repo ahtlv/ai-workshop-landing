@@ -118,7 +118,22 @@ a { color: var(--accent); }
 main > section { padding-top: 48px; padding-bottom: 48px; }
 .site-footer { padding: 32px 0; border-top: 1px solid var(--border); color: var(--muted); }
 
+#hero { padding-top: 24px; }
+#hero .hero-grid { display: grid; gap: 28px; grid-template-columns: 1fr; align-items: start; }
+#hero h1 { font-size: clamp(1.5rem, 6.4vw, 2.5rem); }
+#hero .lead { font-size: 1.0625rem; }
+.example { display: grid; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+.card p { margin: 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.card .card-title { margin: 0 0 6px; color: var(--muted); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.card.after { border-color: var(--accent); }
+.sens { text-decoration: underline wavy; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+mark { background: transparent; color: var(--accent); font-weight: 700; padding: 0 2px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--accent); }
+.example-note { margin: 0; color: var(--muted); font-size: 0.875rem; }
+
 @media (min-width: 800px) {
+  #hero { padding-top: 72px; }
+  #hero .hero-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
   .wrap { padding-left: 24px; padding-right: 24px; }
   main > section { padding-top: 72px; padding-bottom: 72px; }
   .grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
@@ -136,7 +151,27 @@ main > section { padding-top: 48px; padding-bottom: 48px; }
   </div>
 </header>
 <main>
-  <section id="hero" class="wrap"></section>
+  <section id="hero" class="wrap">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow">Воркшоп · полдня · собственник и топ-менеджер</p>
+        <h1>ИИ для рутины. Наружу уходит только обезличенное</h1>
+        <p class="lead">За полдня собственник и топ-менеджер договариваются, какие данные можно отдавать ИИ, и закрепляют это регламентом.</p>
+        <a class="btn" href="https://t.me/ahtlv?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D0%B2%D0%BE%D1%80%D0%BA%D1%88%D0%BE%D0%BF%20%22%D0%98%D0%98%20%D0%B1%D0%B5%D0%B7%20%D0%BB%D0%B8%D1%88%D0%BD%D0%B8%D1%85%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%22.%20%D0%A5%D0%BE%D1%82%D0%B8%D0%BC%20%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%3A%20" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
+      </div>
+      <div class="example">
+        <div class="card before">
+          <p class="card-title">До</p>
+          <p>Подготовь ответ клиенту: <span class="sens">Иванов Иван Иванович</span>, тел. <span class="sens">+375 (29) 000-00-00</span>, договор <span class="sens">№ 17</span>, долг <span class="sens">4 200 BYN</span>.</p>
+        </div>
+        <div class="card after">
+          <p class="card-title">После</p>
+          <p>Подготовь ответ клиенту: <mark>[Клиент-1]</mark>, тел. <mark>[Телефон-1]</mark>, договор <mark>[Договор-1]</mark>, долг <mark>[Сумма-1]</mark>.</p>
+        </div>
+        <p class="example-note">Пример. Данные вымышленные.</p>
+      </div>
+    </div>
+  </section>
   <section id="problem" class="wrap"></section>
   <section id="solution" class="wrap"></section>
   <section id="outcomes" class="wrap"></section>
