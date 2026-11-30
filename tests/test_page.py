@@ -144,13 +144,16 @@ class TestFrame(unittest.TestCase):
         self.assertRegex(page(), r'<button[^>]*id="theme-toggle"[^>]*\bhidden\b')
 
     def test_dark_tokens_identical(self):
-        self.assertEqual(tokens(':root[data-theme="dark"]'), tokens(':root:not([data-theme="light"])'))
+        a = tokens(':root[data-theme="dark"]')
+        b = tokens(':root:not([data-theme="light"])')
+        self.assertTrue(a)
+        self.assertEqual(a, b)
 
     def test_contrast(self):
         for sel in (":root", ':root[data-theme="dark"]'):
             t = tokens(sel)
             for fg, bg in (("text", "bg"), ("text", "surface"), ("muted", "bg"), ("muted", "surface"),
-                           ("accent", "surface"), ("on-accent", "accent")):
+                           ("accent", "surface"), ("accent", "bg"), ("on-accent", "accent")):
                 self.assertGreaterEqual(contrast(t["--" + fg], t["--" + bg]), 4.5, (sel, fg, bg))
 
 
@@ -176,6 +179,13 @@ class TestHero(unittest.TestCase):
         a = [l for l in links() if l.get("href") == TELEGRAM_URL]
         self.assertGreaterEqual(len(a), 1)
         self.assertEqual((a[0]["target"], a[0]["rel"]), ("_blank", "noopener noreferrer"))
+
+    def test_hero_structure(self):
+        h = re.search(r'<section id="hero".*?</section>', page(), re.S).group(0)
+        self.assertEqual(len(re.findall(r'<a [^>]*class="btn"[^>]*>Написать в Telegram</a>', h)), 1)
+        self.assertIn('class="card before"', h)
+        self.assertIn('class="card after"', h)
+        self.assertEqual(h.count("<mark>"), 4)
 
 
 class TestBlocks(unittest.TestCase):
@@ -222,7 +232,13 @@ class TestCta(unittest.TestCase):
         self.assertIn("Анатолий Хотулёв", f)
         self.assertIn("@ahtlv", f)
         self.assertIn("Воркшоп не заменяет юридическую консультацию.", f)
-        self.assertTrue(any(l.get("href") == "https://t.me/ahtlv" for l in links()))
+        f_links = [l for l in links() if l.get("href") == "https://t.me/ahtlv"]
+        self.assertEqual(len(f_links), 1)
+        self.assertEqual((f_links[0]["target"], f_links[0]["rel"]), ("_blank", "noopener noreferrer"))
+
+    def test_cta_link_text(self):
+        c = re.search(r'<section id="cta".*?</section>', page(), re.S).group(0)
+        self.assertEqual(len(re.findall(r'<a [^>]*href="https://t\.me/ahtlv\?text=[^"]*"[^>]*>Написать в Telegram</a>', c)), 1)
 
 
 if __name__ == "__main__":
