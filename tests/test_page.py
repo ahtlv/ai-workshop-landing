@@ -205,5 +205,25 @@ class TestBlocks(unittest.TestCase):
         self.assertEqual(out.count("<h3"), 4)
 
 
+class TestCta(unittest.TestCase):
+    def test_cta(self):
+        t = section_text("cta")
+        self.assertIn("Обсудим вашу компанию?", t)
+        self.assertIn("Напишите, какую рутину хотите автоматизировать и чего опасается собственник.", t)
+
+    def test_two_same_telegram_links(self):
+        a = [l for l in links() if l.get("href") == TELEGRAM_URL]
+        self.assertEqual(len(a), 2)
+        for l in a:
+            self.assertEqual((l["target"], l["rel"]), ("_blank", "noopener noreferrer"))
+
+    def test_footer(self):
+        f = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page().split("<footer", 1)[1].split("</footer>")[0]))
+        self.assertIn("Анатолий Хотулёв", f)
+        self.assertIn("@ahtlv", f)
+        self.assertIn("Воркшоп не заменяет юридическую консультацию.", f)
+        self.assertTrue(any(l.get("href") == "https://t.me/ahtlv" for l in links()))
+
+
 if __name__ == "__main__":
     unittest.main()
