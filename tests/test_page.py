@@ -106,6 +106,19 @@ def tokens(selector):
     return {}
 
 
+def print_tokens():
+    """Tokens of the last rule inside @media print (the one covering dark selectors)."""
+    css = "".join(re.findall(r"<style[^>]*>(.*?)</style>", page(), re.S))
+    m = re.search(r"@media print\s*\{(.*)\}\s*$", css.strip(), re.S)
+    if not m:
+        return None, {}
+    for r in re.finditer(r"([^{}]+)\{([^{}]*)\}", m.group(1)):
+        sels = [x.strip() for x in r.group(1).split(",")]
+        if ":root" in sels:
+            return sels, dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+?)\s*;", r.group(2))), r.group(2)
+    return None, {}
+
+
 def _lum(hex_color):
     h = hex_color.strip().lstrip("#")
     ch = []
@@ -148,6 +161,30 @@ class TestFrame(unittest.TestCase):
         b = tokens(':root:not([data-theme="light"])')
         self.assertTrue(a)
         self.assertEqual(a, b)
+
+    def test_format_detection(self):
+        self.assertIn('<meta name="format-detection" content="telephone=no">', page())
+
+    def test_print_block_matches_light(self):
+        css = "".join(re.findall(r"<style[^>]*>(.*?)</style>", page(), re.S)).strip()
+        self.assertTrue(css.endswith("}\n}") or re.search(r"@media print\s*\{.*\}\s*$", css, re.S))
+        res = print_tokens()
+        self.assertTrue(res[0], "print block missing or not last")
+        sels, toks, body = res
+        self.assertEqual(set(sels), {":root", ':root[data-theme="dark"]', ':root:not([data-theme="light"])'})
+        self.assertIn("color-scheme: light", body)
+        light = tokens(":root")
+        self.assertTrue(light)
+        self.assertEqual(toks, light)
+        self.assertRegex(css, r"(?s)@media print\s*\{.*\.btn\s*\{[^}]*border:\s*1px solid")
+
+    def test_hover_contrast(self):
+        for sel in (":root", ':root[data-theme="dark"]'):
+            t = tokens(sel)
+            self.assertGreaterEqual(contrast(t["--on-accent"], t["--accent-hover"]), 4.5, sel)
+
+    def test_outcomes_list_role(self):
+        self.assertIn('<ol class="grid outcomes" role="list">', page())
 
     def test_contrast(self):
         for sel in (":root", ':root[data-theme="dark"]'):
@@ -232,9 +269,11 @@ class TestCta(unittest.TestCase):
         self.assertIn("Анатолий Хотулёв", f)
         self.assertIn("@ahtlv", f)
         self.assertIn("Воркшоп не заменяет юридическую консультацию.", f)
-        f_links = [l for l in links() if l.get("href") == "https://t.me/ahtlv"]
+        footer = page().split("<footer", 1)[1].split("</footer>")[0]
+        f_links = re.findall(r'<a [^>]*href="https://t\.me/ahtlv"[^>]*>', footer)
         self.assertEqual(len(f_links), 1)
-        self.assertEqual((f_links[0]["target"], f_links[0]["rel"]), ("_blank", "noopener noreferrer"))
+        self.assertIn('target="_blank"', f_links[0])
+        self.assertIn('rel="noopener noreferrer"', f_links[0])
 
     def test_cta_link_text(self):
         c = re.search(r'<section id="cta".*?</section>', page(), re.S).group(0)

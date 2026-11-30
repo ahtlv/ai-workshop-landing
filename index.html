@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
 <title>ИИ без лишних данных. Воркшоп для компании</title>
 <meta name="description" content="Полудневный воркшоп для собственника и топ-менеджера: какие данные можно отдавать ИИ и как.">
 <link rel="icon" href="data:,">
@@ -23,6 +24,7 @@
   --muted: #4a5a70;
   --accent: #0a7a43;
   --on-accent: #ffffff;
+  --accent-hover: #086236;
   --border: #c8d2de;
 }
 @media (prefers-color-scheme: dark) {
@@ -33,6 +35,7 @@
     --muted: #a6b3c3;
     --accent: #2dd4bf;
     --on-accent: #04201c;
+    --accent-hover: #5eead4;
     --border: #2b3643;
   }
 }
@@ -43,6 +46,7 @@
   --muted: #a6b3c3;
   --accent: #2dd4bf;
   --on-accent: #04201c;
+  --accent-hover: #5eead4;
   --border: #2b3643;
 }
 :root[data-theme="light"] { color-scheme: light; }
@@ -89,9 +93,9 @@ a { color: var(--accent); }
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition: background-color 0.15s ease;
 }
-.btn:hover { opacity: 0.9; }
+.btn:hover { background: var(--accent-hover); }
 .grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 
 .site-header { border-bottom: 1px solid var(--border); }
@@ -102,6 +106,8 @@ a { color: var(--accent); }
   justify-content: space-between;
   gap: 8px 12px;
   min-height: 64px;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 .brand { font-weight: 700; }
 #theme-toggle {
@@ -129,17 +135,17 @@ main > section { padding-top: 48px; padding-bottom: 48px; }
 .card p { margin: 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
 .card .card-title { margin: 0 0 6px; color: var(--muted); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 .card.after { border-color: var(--accent); }
-.sens { text-decoration: underline wavy; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.sens { text-decoration: underline dashed; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.nw { display: inline-block; max-width: 100%; }
 mark { background: transparent; color: var(--accent); font-weight: 700; padding: 0 2px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--accent); }
 .outcomes { list-style: none; margin: 0; padding: 0; counter-reset: outcome; }
 .outcomes > li { counter-increment: outcome; }
 .outcomes h3::before { content: counter(outcome) ". "; color: var(--accent); }
-.outcomes.grid { gap: 16px; }
 .outcomes .card { padding: 20px; }
 .outcomes h3 { margin-bottom: 0.4em; }
 .outcomes .card p { font-size: 1rem; }
 .site-footer p { margin: 0 0 0.4em; }
-.site-footer a { display: inline-block; padding: 10px 4px; margin: -10px 0; }
+.site-footer a { display: inline-block; padding: 10px 0; margin: -10px 0; }
 .footer-note { font-size: 0.875rem; }
 .example-note { margin: 0; color: var(--muted); font-size: 0.875rem; }
 
@@ -150,8 +156,26 @@ mark { background: transparent; color: var(--accent); font-weight: 700; padding:
   main > section { padding-top: 72px; padding-bottom: 72px; }
   .grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
 }
+@media (max-width: 359px) {
+  .brand { font-size: 0.875rem; }
+  #theme-toggle { padding: 8px 10px; font-size: 0.8125rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #f2f5f9;
+    --text: #0b1f3a;
+    --muted: #4a5a70;
+    --accent: #0a7a43;
+    --on-accent: #ffffff;
+    --accent-hover: #086236;
+    --border: #c8d2de;
+  }
+  .btn { border: 1px solid var(--text); }
 }
 </style>
 </head>
@@ -174,7 +198,7 @@ mark { background: transparent; color: var(--accent); font-weight: 700; padding:
       <div class="example">
         <div class="card before">
           <p class="card-title">До</p>
-          <p>Подготовь ответ клиенту: <span class="sens">Иванов Иван Иванович</span>, тел. <span class="sens">+375 (29) 000-00-00</span>, договор <span class="sens">№ 17</span>, долг <span class="sens">4 200 BYN</span>.</p>
+          <p>Подготовь ответ клиенту: <span class="sens">Иванов Иван Иванович</span>, тел. <span class="sens nw">+375 (29) 000-00-00</span>, договор <span class="sens">№ 17</span>, долг <span class="sens nw">4 200 BYN</span>.</p>
         </div>
         <div class="card after">
           <p class="card-title">После</p>
@@ -186,7 +210,7 @@ mark { background: transparent; color: var(--accent); font-weight: 700; padding:
   </section>
   <section id="problem" class="wrap">
     <h2>Почему разговор застревает</h2>
-    <p>Вы видите, что можно автоматизировать. Собственник видит риск: данные компании и персональные данные могут уйти наружу. Персональные данные защищает закон № 99-З, коммерческую тайну приходится беречь самим. Пока правил нет, ответ — «нет».</p>
+    <p>Вы видите, что можно автоматизировать. Собственник видит риск: данные компании и персональные данные могут уйти наружу. Персональные данные защищает закон <span class="nw">№ 99-З</span>, коммерческую тайну приходится беречь самим. Пока правил нет, ответ — «нет».</p>
   </section>
   <section id="solution" class="wrap">
     <h2>Что делаем за полдня</h2>
@@ -194,7 +218,7 @@ mark { background: transparent; color: var(--accent); font-weight: 700; padding:
   </section>
   <section id="outcomes" class="wrap">
     <h2>С чем вы выходите</h2>
-    <ol class="grid outcomes">
+    <ol class="grid outcomes" role="list">
       <li class="card"><h3>Регламент данных</h3><p>Что можно отдавать ИИ и в каком виде.</p></li>
       <li class="card"><h3>Выбранная модель</h3><p>С какой работаете: внешней или локальной.</p></li>
       <li class="card"><h3>План обучения</h3><p>Кого и чему учить в работе с ИИ.</p></li>
